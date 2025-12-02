@@ -23,9 +23,9 @@ class AdminProjectsController extends Controller
     // ---------------------------------------------
     // GET ONE
     // ---------------------------------------------
-    public function show($id)
+    public function show($user_id)
     {
-        $data = ProjectsSection::with('projects')->find($id);
+        $data = ProjectsSection::with('projects')->where('user_id', $user_id)->first();
 
         if (!$data) {
             return response()->json(['status' => 0, 'message' => 'Record not found'], 404);
@@ -58,7 +58,7 @@ class AdminProjectsController extends Controller
 
         // Create Section
         $section = ProjectsSection::create([
-            'user_id' => auth()->user()->id,
+            'user_id' => $request->user_id, //auth()->user()->id,
             'heading' => $request->heading,
             'description' => $request->description,
             'button_text' => $request->button_text,
@@ -95,9 +95,9 @@ class AdminProjectsController extends Controller
     // ---------------------------------------------
     // UPDATE
     // ---------------------------------------------
-    public function update(Request $request, $id)
+    public function update(Request $request, $user_id)
     {
-        $section = ProjectsSection::find($id);
+        $section = ProjectsSection::where('user_id', $user_id)->first();
 
         if (!$section) {
             return response()->json(['status' => 0, 'message' => 'Record not found'], 404);
@@ -120,7 +120,7 @@ class AdminProjectsController extends Controller
             return response()->json(['status' => 0, 'errors' => $validator->errors()], 422);
         }
 
-        $section->where('user_id', auth()->user()->id);
+        $section->where('user_id', $user_id);
         // Update Section
         $section->update([
             'heading' => $request->heading,

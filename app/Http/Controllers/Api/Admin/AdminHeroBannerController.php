@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\HeroBanner;
 use Illuminate\Support\Facades\Validator;
+use App\Models\User;
 
 class AdminHeroBannerController extends Controller
 {
@@ -19,9 +20,9 @@ class AdminHeroBannerController extends Controller
     }
 
     // 🔹 GET single hero banner by ID
-    public function show($id)
+    public function show($user_id)
     {
-        $banner = HeroBanner::find($id);
+        $banner = HeroBanner::where('user_id', $user_id)->first();
 
         if (!$banner) {
             return response()->json(['status' => 0, 'message' => 'Hero banner not found'], 404);
@@ -59,7 +60,27 @@ class AdminHeroBannerController extends Controller
 
         $data = $request->all();
 
-        $data['user_id'] = auth()->id();
+        // check exixt or not
+        $check = HeroBanner::where('emp_id', $request->emp_id)->first();
+        if($check){
+            return response()->json(['status' => 0, 'message'=> "Employee code already exist", 'errors' => "Employee code already exist"], 422);
+        }
+
+        $user = new User;
+        // check email exist
+        $userData = User::where('email', $request->emp_id.'@gmail.com')->first();
+        if($userData){
+            return response()->json(['status' => 0, 'message'=> "Employee code already exist", 'errors' => "Employee code already exist"], 422);
+        }
+        
+        $user['first_name'] = "abc";
+        $user['last_name'] = "xyz";
+        $user['phone'] = "0987654321";
+        $user['password'] = bcrypt('Abc@1234');
+        $user['email'] = $request->emp_id.'@gmail.com';
+        $user->save();
+
+        $data['user_id'] = $user->id;
 
         // Upload banner image if exists
         if ($request->hasFile('banner_image')) {
@@ -89,16 +110,16 @@ class AdminHeroBannerController extends Controller
     }
 
     // 🔹 UPDATE existing hero banner
-    public function update(Request $request, $id)
+    public function update(Request $request, $user_id)
     {
-        $banner = HeroBanner::find($id);
+        $banner = HeroBanner::where('user_id', $user_id)->first();
 
         if (!$banner) {
             return response()->json(['status' => 0, 'message' => 'Hero banner not found'], 404);
         }
 
         $validator = Validator::make($request->all(), [
-            'emp_id' => 'required|unique:hero_banners,emp_id,' . $id,
+            'emp_id' => 'required|string|unique:hero_banners,emp_id,' . $banner->id . ',id',
 
             'heading' => 'required|string|max:255',
             'subheading' => 'required|string|max:1000',

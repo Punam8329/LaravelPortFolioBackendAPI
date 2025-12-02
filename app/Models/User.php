@@ -50,4 +50,9 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function heroBanner()
+    {
+        return $this->hasOne(HeroBanner::class, 'user_id');
+    }
 }

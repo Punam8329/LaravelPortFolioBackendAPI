@@ -27,9 +27,9 @@ class AdminExpertiseController extends Controller
     // ------------------------------------------------------
     // GET SINGLE Section
     // ------------------------------------------------------
-    public function show($id)
+    public function show($user_id)
     {
-        $section = ExpertiseSection::with('categories')->find($id);
+        $section = ExpertiseSection::with('categories')->where('user_id', $user_id)->first();
 
         if (!$section) {
             return response()->json(['status' => 0, 'message' => 'Record not found'], 404);
@@ -60,7 +60,7 @@ class AdminExpertiseController extends Controller
 
         // Save Section
         $section = ExpertiseSection::create([
-            'user_id' => auth()->user()->id,
+            'user_id' => $request->user_id,
             'heading' => $request->heading,
             'description' => $request->description
         ]);
@@ -93,9 +93,9 @@ class AdminExpertiseController extends Controller
     // ------------------------------------------------------
     // UPDATE Section + Categories
     // ------------------------------------------------------
-    public function update(Request $request, $id)
+    public function update(Request $request, $user_id)
     {
-        $section = ExpertiseSection::find($id);
+        $section = ExpertiseSection::where('user_id', $user_id)->first();
 
         if (!$section) {
             return response()->json(['status' => 0, 'message' => 'Record not found'], 404);

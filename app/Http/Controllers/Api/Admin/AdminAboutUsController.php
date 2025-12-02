@@ -17,9 +17,9 @@ class AdminAboutUsController extends Controller
     }
 
     // 🔹 Show single section
-    public function show($id)
+    public function show($user_id)
     {
-        $section = AboutUsSection::find($id);
+        $section = AboutUsSection::where('user_id', $user_id)->first();
         if (!$section) {
             return response()->json(['status' => 0, 'message' => 'Section not found'], 404);
         }
@@ -45,7 +45,7 @@ class AdminAboutUsController extends Controller
         }
 
         $data = $request->all();
-        $data['user_id'] = auth()->user()->id;
+        $data['user_id'] = $request->user_id;
         $data['created_by'] = auth()->user()->id;
 
         // Upload banner image
@@ -65,9 +65,9 @@ class AdminAboutUsController extends Controller
     }
 
     // 🔹 Update section
-    public function update(Request $request, $id)
+    public function update(Request $request, $user_id)
     {
-        $section = AboutUsSection::find($id);
+        $section = AboutUsSection::where('user_id', $user_id)->first();
         if (!$section) {
             return response()->json(['status' => 0, 'message' => 'Section not found'], 404);
         }
@@ -102,7 +102,7 @@ class AdminAboutUsController extends Controller
             $data['banner_image'] = 'uploads/about_us/' . $filename;
         }
 
-        $section->where('user_id', auth()->user()->id);
+        $section->where('user_id', $user_id);
         $section->update($data);
 
         return response()->json(['status' => 1, 'message' => 'About Us section updated successfully', 'data' => $section]);

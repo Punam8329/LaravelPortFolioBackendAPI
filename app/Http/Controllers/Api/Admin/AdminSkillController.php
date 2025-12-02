@@ -23,9 +23,9 @@ class AdminSkillController extends Controller
     // ---------------------------------------------
     // SHOW SINGLE
     // ---------------------------------------------
-    public function show($id)
+    public function show($user_id)
     {
-        $section = MySkillSection::with('skills')->find($id);
+        $section = MySkillSection::with('skills')->where('user_id', $user_id)->first();
 
         if (!$section) {
             return response()->json(['status' => 0, 'message' => 'Record not found'], 404);
@@ -67,7 +67,7 @@ class AdminSkillController extends Controller
 
         // Save Section
         $section = MySkillSection::create([
-            'user_id' => auth()->user()->id,
+            'user_id' => $request->user_id,
             'heading' => $request->heading,
             'description' => $request->description,
             'experience_headline' => $request->experience_headline,
@@ -93,9 +93,9 @@ class AdminSkillController extends Controller
     // ---------------------------------------------
     // UPDATE (Section + Skill Update + Resume Replace)
     // ---------------------------------------------
-    public function update(Request $request, $id)
+    public function update(Request $request, $user_id)
     {
-        $section = MySkillSection::find($id);
+        $section = MySkillSection::where('user_id', $user_id)->first();
 
         if (!$section) {
             return response()->json(['status' => 0, 'message' => 'Record not found'], 404);
